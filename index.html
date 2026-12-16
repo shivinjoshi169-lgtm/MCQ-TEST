@@ -1,0 +1,1054 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>VPS Test — Vatsalya Public School</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#F8FAFC; --card:#FFFFFF; --border:#E2E8F0; --border-strong:#CBD5E1;
+    --text:#0F172A; --muted:#64748B; --subtle:#94A3B8; --hover:#F1F5F9;
+    --accent:#1E293B; --accent-hover:#0F172A; --blue:#2563EB; --blue-bg:#EFF6FF;
+    --green:#15803D; --green-bg:#F0FDF4; --green-border:#BBF7D0;
+    --red:#B91C1C; --red-bg:#FEF2F2; --red-border:#FECACA;
+    --amber:#B45309; --amber-bg:#FFFBEB; --amber-border:#FDE68A;
+    --radius:14px; --radius-sm:10px;
+    --shadow:0 1px 3px rgba(15,23,42,.04);
+    --shadow-lg:0 20px 40px -16px rgba(15,23,42,.25);
+    --font:'Inter',ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{font-family:var(--font);background:var(--bg);color:var(--text);font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+  body.modal-open{overflow:hidden}
+  [hidden]{display:none !important}
+  h1,h2,h3{margin:0;font-weight:600;letter-spacing:-.02em}
+  p{margin:0}
+  .muted{color:var(--muted)}
+  .mono{font-family:var(--mono)}
+  .spacer{flex:1}
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .stack{display:flex;flex-direction:column;gap:16px}
+
+  /* Buttons */
+  .btn{appearance:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:42px;padding:0 16px;border-radius:var(--radius-sm);border:1px solid var(--border);background:#fff;color:var(--text);font:500 14.5px/1 var(--font);cursor:pointer;white-space:nowrap;transition:all .15s}
+  .btn:hover{background:var(--hover);border-color:var(--border-strong)}
+  .btn:focus-visible,.input:focus-visible,.choice-card:focus-visible,.option:focus-visible,.pal:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(37,99,235,.2);border-color:var(--blue)}
+  .btn:disabled{opacity:.5;cursor:not-allowed}
+  .btn-primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  .btn-primary:hover{background:var(--accent-hover);border-color:var(--accent-hover)}
+  .btn-lg{height:48px;font-size:15.5px;padding:0 22px;font-weight:600}
+  .btn-sm{height:34px;padding:0 12px;font-size:13px}
+  .btn-block{width:100%}
+  .back-btn{appearance:none;display:inline-flex;align-items:center;gap:6px;background:none;border:0;padding:4px 0;color:var(--muted);font:500 14px var(--font);cursor:pointer;margin-bottom:14px}
+  .back-btn:hover{color:var(--text)}
+  .link-btn{appearance:none;background:none;border:0;padding:0;color:var(--blue);font:500 13.5px var(--font);cursor:pointer}
+  .spinner{width:16px;height:16px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;display:inline-block;animation:spin .7s linear infinite;flex:none}
+  .spinner-lg{width:28px;height:28px;border-width:2.5px;color:var(--accent)}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  /* Topbar */
+  .topbar{background:rgba(255,255,255,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:20}
+  .topbar-inner{max-width:680px;margin:0 auto;padding:0 18px;height:60px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .brand{display:flex;align-items:center;gap:11px;min-width:0}
+  .brand-mark{width:36px;height:36px;border-radius:10px;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:700;font-size:16px;flex:none}
+  .brand-name{font-weight:600;font-size:15px;letter-spacing:-.01em}
+  .brand-sub{font-size:12px;color:var(--muted)}
+  body.in-test .topbar{display:none}
+
+  main{max-width:680px;margin:0 auto;padding:30px 18px 90px}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow)}
+  .card-pad{padding:22px}
+  .footer{text-align:center;color:var(--subtle);font-size:12px;margin-top:32px}
+
+  /* Step Indicator */
+  .steps-bar{display:flex;align-items:center;gap:8px;margin-bottom:22px;font-size:12.5px;color:var(--muted)}
+  .step-pill{padding:4px 10px;border-radius:999px;background:#fff;border:1px solid var(--border);font-weight:500}
+  .step-pill.active{background:var(--accent);border-color:var(--accent);color:#fff}
+  .step-pill.done{background:var(--green-bg);border-color:var(--green-border);color:var(--green)}
+
+  /* Big Easy Choice Cards (Class & Subject) */
+  .hero{margin-bottom:22px}
+  .hero h1{font-size:25px;margin-bottom:6px}
+  .hero p{color:var(--muted);font-size:15px}
+  .choice-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .choice-grid-3{display:grid;grid-template-columns:1fr;gap:12px}
+  .choice-card{appearance:none;text-align:left;width:100%;padding:22px 20px;background:#fff;border:1.5px solid var(--border);border-radius:var(--radius);cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:14px;transition:all .15s;box-shadow:var(--shadow)}
+  .choice-card:hover{border-color:var(--accent);background:#FCFDFE;transform:translateY(-1px)}
+  .choice-card strong{display:block;font-size:17px;font-weight:600;color:var(--text)}
+  .choice-card span{display:block;font-size:13px;color:var(--muted);margin-top:3px}
+  .choice-arrow{width:34px;height:34px;border-radius:50%;background:var(--hover);display:grid;place-items:center;font-size:16px;color:var(--text);flex:none;transition:background .15s}
+  .choice-card:hover .choice-arrow{background:var(--accent);color:#fff}
+
+  /* Test list cards */
+  .quiz-list{display:flex;flex-direction:column;gap:10px}
+  .quiz-card{display:flex;gap:14px;align-items:center;padding:16px;border:1.5px solid var(--border);border-radius:var(--radius-sm);cursor:pointer;background:#fff;transition:all .15s}
+  .quiz-card:hover{border-color:var(--border-strong)}
+  .quiz-card:has(input:checked){border-color:var(--accent);background:#F8FAFC}
+  .quiz-card input{accent-color:var(--accent);width:18px;height:18px;flex:none}
+  .quiz-card strong{display:block;font-weight:600;font-size:15.5px}
+  .quiz-card .meta{font-size:13px;color:var(--muted);margin-top:3px}
+  .placeholder{padding:24px;border:1px dashed var(--border-strong);border-radius:var(--radius-sm);text-align:center;color:var(--muted);font-size:14px;background:#fff}
+
+  /* Inputs */
+  .field{display:flex;flex-direction:column;gap:6px}
+  .label{font-size:13.5px;font-weight:500}
+  .input{width:100%;height:46px;padding:0 14px;border:1.5px solid var(--border);border-radius:var(--radius-sm);background:#fff;color:var(--text);font:400 15.5px var(--font);transition:border-color .15s}
+  .input::placeholder{color:var(--subtle)}
+  .input.roll{font-family:var(--mono);text-transform:uppercase;letter-spacing:.04em;font-weight:600}
+  .input.roll::placeholder{text-transform:none;letter-spacing:0;font-family:var(--font);font-weight:400}
+  .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+  .alert{padding:12px 14px;border-radius:var(--radius-sm);font-size:13.5px;border:1px solid;line-height:1.5}
+  .alert-error{background:var(--red-bg);border-color:var(--red-border);color:var(--red)}
+  .alert-warn{background:var(--amber-bg);border-color:var(--amber-border);color:var(--amber)}
+  .badge{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 9px;border-radius:999px;font-size:12px;font-weight:500;border:1px solid var(--border);background:#fff;color:var(--muted)}
+  .badge-green{background:var(--green-bg);border-color:var(--green-border);color:var(--green)}
+  .badge-red{background:var(--red-bg);border-color:var(--red-border);color:var(--red)}
+  .badge-gray{background:var(--hover);color:var(--muted)}
+
+  .prev-card{border:1px solid var(--border);border-radius:var(--radius-sm);padding:16px;background:#FBFCFD}
+  .kv{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+  .kv div span{display:block;font-size:12px;color:var(--muted)}
+  .kv div strong{font-weight:600;font-size:14.5px}
+  .quick-note{font-size:12.5px;color:var(--muted);background:var(--hover);padding:10px 12px;border-radius:8px;line-height:1.5}
+
+  /* Test Screen */
+  .test-bar{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.95);backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}
+  .test-bar-inner{max-width:680px;margin:0 auto;padding:10px 18px;display:flex;align-items:center;gap:12px}
+  .tb-title{min-width:0;flex:1}
+  .tb-title .school{font-size:11px;color:var(--subtle);font-weight:600;letter-spacing:.03em}
+  .tb-title strong{display:block;font-size:14.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .timer{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 12px;border-radius:999px;border:1px solid var(--border);background:#fff;font:600 14px var(--mono);white-space:nowrap}
+  .timer::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--green)}
+  .timer.untimed{font:500 12.5px var(--font);color:var(--muted)}
+  .timer.untimed::before{background:var(--subtle)}
+  .timer.warn{background:var(--amber-bg);border-color:var(--amber-border);color:var(--amber)}
+  .timer.warn::before{background:var(--amber)}
+  .timer.danger{background:var(--red-bg);border-color:var(--red-border);color:var(--red);animation:pulse 1s ease-in-out infinite}
+  .timer.danger::before{background:var(--red)}
+  @keyframes pulse{50%{opacity:.7}}
+  .progress{height:3px;background:var(--hover)}
+  .progress i{display:block;height:100%;background:var(--accent);width:0;transition:width .25s}
+
+  .q-card{padding:22px}
+  .q-meta{display:flex;align-items:center;gap:10px;margin-bottom:16px;font-size:13.5px;color:var(--muted);font-weight:500}
+  .q-image{display:block;position:relative;width:100%;padding:0;border:1px solid var(--border);border-radius:var(--radius-sm);background:#FBFCFD;cursor:zoom-in;overflow:hidden;margin-bottom:16px}
+  .q-image img{display:block;width:100%;max-height:420px;object-fit:contain;background:#fff}
+  .zoom-hint{position:absolute;right:8px;bottom:8px;background:rgba(15,23,42,.75);color:#fff;font-size:11.5px;padding:3px 9px;border-radius:999px;font-weight:500}
+  .q-text{font-size:16.5px;line-height:1.6;white-space:pre-wrap;word-wrap:break-word;margin-bottom:18px}
+  .options{display:flex;flex-direction:column;gap:10px}
+  .option{appearance:none;display:flex;align-items:center;gap:13px;width:100%;text-align:left;padding:14px 15px;border:1.5px solid var(--border);border-radius:10px;background:#fff;color:var(--text);font:400 15.5px/1.45 var(--font);cursor:pointer;transition:all .12s;min-height:54px}
+  .option:hover{border-color:var(--border-strong);background:#FCFDFE}
+  .option .letter{width:32px;height:32px;border-radius:8px;display:grid;place-items:center;background:var(--hover);border:1px solid var(--border);font-weight:600;font-size:14px;flex:none}
+  .option .otext{flex:1;min-width:0;word-wrap:break-word}
+  .option.selected{border-color:var(--accent);background:#F8FAFC}
+  .option.selected .letter{background:var(--accent);border-color:var(--accent);color:#fff}
+  .option:disabled{cursor:not-allowed;opacity:.7}
+  .q-tools{display:flex;justify-content:flex-end;margin-top:12px;min-height:20px}
+  .q-nav{display:flex;gap:10px;margin-top:14px}
+  .q-nav .btn{flex:1}
+  .palette-card{margin-top:16px;padding:18px}
+  .palette-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;gap:10px;flex-wrap:wrap}
+  .palette{display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr));gap:8px}
+  .pal{appearance:none;height:42px;border-radius:8px;border:1px solid var(--border);background:#fff;font:500 14px var(--font);color:var(--muted);cursor:pointer}
+  .pal.answered{background:var(--accent);border-color:var(--accent);color:#fff}
+  .pal.current{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--blue)}
+  .legend{display:flex;gap:14px;font-size:12px;color:var(--muted)}
+  .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px;border:1px solid var(--border)}
+  .legend .l-ans{background:var(--accent);border-color:var(--accent)}
+
+  /* Result */
+  .score-card{padding:26px 22px;text-align:center}
+  .sc-school{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+  .sc-title{font-size:19px;margin-top:6px}
+  .sc-sub{color:var(--muted);font-size:13.5px;margin-top:2px}
+  .ring{position:relative;width:148px;height:148px;margin:22px auto 12px}
+  .ring svg{transform:rotate(-90deg)}
+  .ring-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .ring-score{font-size:30px;font-weight:700;letter-spacing:-.03em}
+  .ring-score span{font-size:17px;color:var(--muted);font-weight:500}
+  .ring-pct{font-size:13px;color:var(--muted);font-weight:500}
+  .feedback{display:inline-block;padding:5px 12px;border-radius:999px;font-size:13px;font-weight:500;border:1px solid}
+  .fb-good{background:var(--green-bg);border-color:var(--green-border);color:var(--green)}
+  .fb-mid{background:var(--amber-bg);border-color:var(--amber-border);color:var(--amber)}
+  .fb-low{background:var(--red-bg);border-color:var(--red-border);color:var(--red)}
+  .sc-counts{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--border);border-radius:var(--radius-sm);margin-top:20px;overflow:hidden}
+  .sc-counts div{padding:12px 6px}
+  .sc-counts div+div{border-left:1px solid var(--border)}
+  .sc-counts strong{display:block;font-size:19px;font-weight:600}
+  .sc-counts span{font-size:12px;color:var(--muted)}
+  .sc-details{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;text-align:left;margin-top:20px;padding-top:18px;border-top:1px solid var(--border)}
+  .sc-details span{display:block;font-size:12px;color:var(--muted)}
+  .sc-details strong{font-weight:500;font-size:14px;word-break:break-word}
+  .section-title{font-size:15.5px;margin:28px 0 12px;display:flex;align-items:center;gap:10px}
+  .review-card{padding:18px;margin-bottom:12px}
+  .r-opt{display:flex;align-items:center;gap:11px;padding:10px 12px;border:1px solid var(--border);border-radius:9px;font-size:14px;margin-top:8px}
+  .r-opt .letter{width:26px;height:26px;border-radius:7px;display:grid;place-items:center;background:var(--hover);border:1px solid var(--border);font-weight:600;font-size:12.5px;flex:none}
+  .r-opt .otext{flex:1;min-width:0;word-wrap:break-word}
+  .r-opt .tag{font-size:11.5px;font-weight:600;flex:none}
+  .r-opt.correct{background:var(--green-bg);border-color:var(--green-border)}
+  .r-opt.correct .letter{background:var(--green);border-color:var(--green);color:#fff}
+  .r-opt.correct .tag{color:var(--green)}
+  .r-opt.wrong{background:var(--red-bg);border-color:var(--red-border)}
+  .r-opt.wrong .letter{background:var(--red);border-color:var(--red);color:#fff}
+  .r-opt.wrong .tag{color:var(--red)}
+
+  /* Modals */
+  .modal{position:fixed;inset:0;z-index:100;background:rgba(15,23,42,.45);display:flex;align-items:center;justify-content:center;padding:16px;opacity:0;transition:opacity .16s}
+  .modal.open{opacity:1}
+  .modal-card{background:#fff;border-radius:14px;box-shadow:var(--shadow-lg);width:100%;max-width:420px;transform:translateY(8px);transition:transform .18s}
+  .modal.open .modal-card{transform:none}
+  .modal-body{padding:22px}
+  .modal-body h3{font-size:17px;margin-bottom:8px}
+  .modal-foot{display:flex;gap:10px;padding:0 22px 22px}
+  .modal-foot .btn{flex:1}
+  .zoom-modal{background:rgba(15,23,42,.92);padding:0;align-items:stretch}
+  .zoom-stage{width:100%;height:100%;overflow:auto;display:flex;padding:60px 12px 24px}
+  .zoom-stage img{margin:auto;max-width:100%;height:auto;background:#fff;border-radius:6px;cursor:zoom-in}
+  .zoom-stage img.zoomed{max-width:none;cursor:zoom-out}
+  .zoom-controls{position:fixed;top:12px;right:12px;display:flex;gap:6px;z-index:2}
+  .zoom-controls button{appearance:none;height:38px;min-width:38px;padding:0 12px;border:0;border-radius:9px;background:#fff;color:var(--text);font:600 15px var(--font);cursor:pointer}
+  .overlay{position:fixed;inset:0;z-index:150;background:rgba(248,250,252,.94);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:20px}
+  .overlay-card{max-width:400px;width:100%;text-align:center;padding:28px 24px}
+  .overlay-card h3{font-size:17px;margin:14px 0 6px}
+  .overlay-card p{color:var(--muted);font-size:14px}
+  .overlay-actions{display:flex;flex-direction:column;gap:8px;margin-top:18px}
+
+  @media (max-width:600px){
+    main{padding:22px 14px 90px}
+    .choice-grid,.grid-2{grid-template-columns:1fr}
+    .hero h1{font-size:22px}
+    .tb-submit-label{display:none}
+  }
+  @media print{
+    body{background:#fff}
+    .topbar,.no-print,.test-bar{display:none !important}
+    main{padding:0;max-width:none}
+    .card{box-shadow:none;break-inside:avoid}
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="brand-mark">V</div>
+      <div>
+        <div class="brand-name">Vatsalya Public School</div>
+        <div class="brand-sub">VPS Test · Class 12 Student Portal</div>
+      </div>
+    </div>
+    <button type="button" id="topHomeBtn" class="btn btn-sm" hidden>Home</button>
+  </div>
+</header>
+
+<!-- =================== STEP 1, 2, 3: SIMPLE PORTAL =================== -->
+<main id="portalView">
+  <div id="resumeBox" class="alert alert-warn" hidden style="margin-bottom:18px"></div>
+
+  <!-- Step breadcrumb -->
+  <div class="steps-bar" id="stepsBar">
+    <span class="step-pill active" id="pill1">1. Class</span>
+    <span>→</span>
+    <span class="step-pill" id="pill2">2. Subject</span>
+    <span>→</span>
+    <span class="step-pill" id="pill3">3. Start Test</span>
+  </div>
+
+  <!-- STEP 1: SELECT CLASS / STREAM -->
+  <section id="step1">
+    <div class="hero">
+      <h1>Welcome to VPS Test</h1>
+      <p>Select your Class 12 stream to begin.</p>
+    </div>
+    <div class="choice-grid">
+      <button type="button" class="choice-card" data-stream="Science">
+        <div>
+          <strong>Class 12 · Science</strong>
+          <span>Physics · Chemistry · Maths</span>
+        </div>
+        <span class="choice-arrow">→</span>
+      </button>
+      <button type="button" class="choice-card" data-stream="Commerce">
+        <div>
+          <strong>Class 12 · Commerce</strong>
+          <span>Economics · Accounts · Business Studies</span>
+        </div>
+        <span class="choice-arrow">→</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- STEP 2: SELECT SUBJECT -->
+  <section id="step2" hidden>
+    <button type="button" class="back-btn" id="backToStep1">← Change stream</button>
+    <div class="hero">
+      <h1 id="step2Title">Select Subject</h1>
+      <p>Choose the subject for your test.</p>
+    </div>
+    <div id="subjectCards" class="choice-grid-3"></div>
+  </section>
+
+  <!-- STEP 3: SELECT TEST & ENTER ROLL NO + NAME -->
+  <section id="step3" hidden>
+    <button type="button" class="back-btn" id="backToStep2">← Change subject</button>
+    <div class="hero" style="margin-bottom:16px">
+      <h1 id="step3Title">Available Tests</h1>
+      <p id="step3Sub">Pick a test below and enter your roll number.</p>
+    </div>
+
+    <div class="stack">
+      <div class="row" style="justify-content:space-between">
+        <span class="label">Select a test</span>
+        <button type="button" id="refreshQuizzes" class="link-btn">Refresh list</button>
+      </div>
+      <div id="quizList" class="quiz-list"></div>
+
+      <form id="startForm" class="card card-pad stack" hidden novalidate>
+        <div class="grid-2">
+          <div class="field">
+            <label class="label" for="rollInput">Roll Number</label>
+            <input id="rollInput" class="input roll" type="text" placeholder="e.g. 12S01" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="30">
+          </div>
+          <div class="field">
+            <label class="label" for="nameInput">Full Name</label>
+            <input id="nameInput" class="input" type="text" placeholder="Enter your name" autocomplete="name" maxlength="120">
+          </div>
+        </div>
+
+        <div id="quizQuickInfo" class="quick-note"></div>
+        <div id="startAlert" class="alert" hidden></div>
+        <div id="prevBox" class="prev-card" hidden></div>
+
+        <button id="startBtn" type="submit" class="btn btn-primary btn-lg btn-block">Start Test →</button>
+      </form>
+    </div>
+  </section>
+
+  <p class="footer">© Vatsalya Public School · VPS Test</p>
+</main>
+
+<!-- =================== ACTIVE TEST VIEW =================== -->
+<div id="testView" hidden>
+  <div class="test-bar">
+    <div class="test-bar-inner">
+      <div class="tb-title">
+        <div class="school">VATSALYA PUBLIC SCHOOL · VPS TEST</div>
+        <strong id="tbTitle"></strong>
+      </div>
+      <span id="timer" class="timer untimed">No time limit</span>
+      <button id="tbSubmit" class="btn btn-primary btn-sm">Submit<span class="tb-submit-label">&nbsp;test</span></button>
+    </div>
+    <div class="progress"><i id="progressBar"></i></div>
+  </div>
+  <main style="padding-top:22px">
+    <article class="card q-card" id="qCard">
+      <div class="q-meta">
+        <span id="qCounter"></span>
+        <span class="spacer"></span>
+        <span id="qAnsweredBadge" class="badge badge-gray"></span>
+      </div>
+      <div id="qBody"></div>
+      <div id="qOptions" class="options" role="radiogroup" aria-label="Answer options"></div>
+      <div class="q-tools"><button id="clearBtn" type="button" class="link-btn" hidden>Clear response</button></div>
+    </article>
+    <div class="q-nav">
+      <button id="prevBtn" class="btn btn-lg">← Previous</button>
+      <button id="nextBtn" class="btn btn-primary btn-lg">Next →</button>
+    </div>
+    <div class="card palette-card">
+      <div class="palette-head">
+        <strong style="font-size:14px">Questions</strong>
+        <div class="legend"><span><i class="l-ans"></i>Answered</span><span><i></i>Not answered</span></div>
+      </div>
+      <div id="palette" class="palette"></div>
+    </div>
+  </main>
+</div>
+
+<!-- =================== RESULT VIEW =================== -->
+<main id="resultView" hidden>
+  <div id="scoreCard" class="card score-card"></div>
+  <div class="row no-print" style="margin-top:14px">
+    <button id="printBtn" class="btn" style="flex:1">Print / Save PDF</button>
+    <button id="homeBtn" class="btn btn-primary" style="flex:1">Back to Home</button>
+  </div>
+  <h3 class="section-title">Answer review <span id="reviewSummary" class="badge badge-gray"></span></h3>
+  <div id="reviewList"></div>
+  <p class="footer">© Vatsalya Public School · VPS Test</p>
+</main>
+
+<!-- Submit confirm -->
+<div id="submitModal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="smTitle">
+  <div class="modal-card">
+    <div class="modal-body">
+      <h3 id="smTitle">Submit your test?</h3>
+      <p id="smText" class="muted" style="font-size:14px"></p>
+    </div>
+    <div class="modal-foot">
+      <button id="smCancel" class="btn">Keep working</button>
+      <button id="smConfirm" class="btn btn-primary">Submit test</button>
+    </div>
+  </div>
+</div>
+
+<!-- Image Zoom -->
+<div id="zoomModal" class="modal zoom-modal" hidden role="dialog" aria-modal="true" aria-label="Enlarged image">
+  <div class="zoom-stage" id="zoomStage"><img id="zoomImg" alt="Enlarged question image"></div>
+  <div class="zoom-controls">
+    <button type="button" id="zoomOut" aria-label="Zoom out">−</button>
+    <button type="button" id="zoomIn" aria-label="Zoom in">+</button>
+    <button type="button" id="zoomClose" aria-label="Close">✕</button>
+  </div>
+</div>
+
+<!-- Busy / Error Overlay -->
+<div id="overlay" class="overlay" hidden>
+  <div class="card overlay-card">
+    <div id="ovIcon"><span class="spinner spinner-lg"></span></div>
+    <h3 id="ovTitle">Submitting…</h3>
+    <p id="ovText"></p>
+    <div id="ovActions" class="overlay-actions"></div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+'use strict';
+
+const SUPABASE_URL = 'https://kqrsffzbtxehewqzaaoe.supabase.co';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtxcnNmZnpidHhlaGV3cXphYW9lIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5ODUyNTIsImV4cCI6MjExMjU2MTI1Mn0.2p1uQ6As_SHYPENxQ81GHtJ0pSGINmY_KLHjc5GsNMY';
+
+const SCHOOL_NAME = 'Vatsalya Public School';
+const STREAMS = {
+  Science:  ['Physics', 'Chemistry', 'Maths'],
+  Commerce: ['Economics', 'Accounts', 'Business Studies']
+};
+const SUBJECT_DESC = {
+  Physics: 'Class 12 Science',
+  Chemistry: 'Class 12 Science',
+  Maths: 'Class 12 Science',
+  Economics: 'Class 12 Commerce',
+  Accounts: 'Class 12 Commerce',
+  'Business Studies': 'Class 12 Commerce'
+};
+const LETTERS = ['A', 'B', 'C', 'D'];
+const STORAGE_PREFIX = 'vps_attempt_v1:';
+
+const $  = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+
+let sb = null;
+const state = {
+  stream: null, subject: '', quizzes: [], quiz: null,
+  roll: '', name: '', questions: [], answers: {}, current: 0, startedAt: null,
+  timerId: null, retryId: null, submitting: false, submitted: false, timeUp: false, inTest: false
+};
+
+/* Helpers */
+function esc(v) {
+  return String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+function normRoll(v) { return String(v ?? '').replace(/\s+/g, '').toUpperCase(); }
+function fmtDateTime(iso) {
+  if (!iso) return '—';
+  return new Date(iso).toLocaleString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' });
+}
+function pct(score, total) { return total ? Math.round((score / total) * 1000) / 10 : 0; }
+function plural(n, w) { return `${n} ${w}${n === 1 ? '' : 's'}`; }
+function timeLeftText(iso) {
+  const ms = new Date(iso) - Date.now();
+  if (ms <= 0) return 'Closed';
+  const m = Math.floor(ms / 60000), h = Math.floor(m / 60), d = Math.floor(h / 24);
+  if (d >= 1) return `Closes in ${d}d ${h % 24}h`;
+  if (h >= 1) return `Closes in ${h}h ${m % 60}m`;
+  return `Closes in ${Math.max(1, m)} min`;
+}
+function fmtClock(ms) {
+  const total = Math.max(0, Math.ceil(ms / 1000));
+  const h = Math.floor(total / 3600), m = Math.floor((total % 3600) / 60), s = total % 60;
+  const p = n => String(n).padStart(2, '0');
+  return h ? `${h}:${p(m)}:${p(s)}` : `${p(m)}:${p(s)}`;
+}
+function isNetworkError(err) {
+  const msg = (err && (err.message || String(err))) || '';
+  return /Failed to fetch|NetworkError|Load failed|network request failed|ERR_INTERNET|timeout/i.test(msg) || !navigator.onLine;
+}
+function friendlyError(err) {
+  if (!err) return 'Something went wrong. Please try again.';
+  if (isNetworkError(err)) return 'Network error — please check your internet connection and try again.';
+  const msg = err.message || String(err);
+  if (err.code === 'PGRST202' || /Could not find the function/i.test(msg)) return 'System setup is incomplete. Please inform your teacher.';
+  return msg;
+}
+function showAlert(el, type, html) { el.className = 'alert alert-' + type; el.innerHTML = html; el.hidden = false; }
+function clearAlert(el) { el.hidden = true; el.innerHTML = ''; }
+function setBusy(btn, busy, text) {
+  if (busy) {
+    if (!btn.dataset.label) btn.dataset.label = btn.innerHTML;
+    btn.disabled = true;
+    btn.innerHTML = `<span class="spinner"></span>${esc(text || 'Please wait…')}`;
+  } else {
+    btn.disabled = false;
+    if (btn.dataset.label) { btn.innerHTML = btn.dataset.label; delete btn.dataset.label; }
+  }
+}
+function showMainView(id) {
+  ['portalView', 'testView', 'resultView'].forEach(v => { document.getElementById(v).hidden = v !== id; });
+  document.body.classList.toggle('in-test', id === 'testView');
+  window.scrollTo({ top: 0 });
+}
+function openModal(id) { const m = document.getElementById(id); m.hidden = false; document.body.classList.add('modal-open'); requestAnimationFrame(() => m.classList.add('open')); }
+function closeModal(id) {
+  const m = document.getElementById(id); if (m.hidden) return;
+  m.classList.remove('open'); m.hidden = true;
+  if (!$$('.modal').some(x => !x.hidden)) document.body.classList.remove('modal-open');
+}
+
+/* Refresh-safe local storage */
+function attemptKey(quizId, roll) { return `${STORAGE_PREFIX}${quizId}:${roll}`; }
+function saveAttempt() {
+  if (!state.quiz || state.submitted) return;
+  try {
+    localStorage.setItem(attemptKey(state.quiz.id, state.roll), JSON.stringify({
+      quiz: state.quiz, roll: state.roll, name: state.name, questions: state.questions,
+      answers: state.answers, current: state.current, startedAt: state.startedAt, savedAt: Date.now()
+    }));
+  } catch (_) {}
+}
+function clearAttempt() {
+  if (!state.quiz) return;
+  try { localStorage.removeItem(attemptKey(state.quiz.id, state.roll)); } catch (_) {}
+}
+function savedAttempts() {
+  const out = [];
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (!k || !k.startsWith(STORAGE_PREFIX)) continue;
+      try {
+        const a = JSON.parse(localStorage.getItem(k));
+        if (!a || !a.quiz || !a.roll || !Array.isArray(a.questions) || !a.startedAt) { localStorage.removeItem(k); continue; }
+        if (Date.now() - a.savedAt > 7 * 86400000) { localStorage.removeItem(k); continue; }
+        out.push(a);
+      } catch (_) { localStorage.removeItem(k); }
+    }
+  } catch (_) {}
+  return out.sort((a, b) => b.savedAt - a.savedAt);
+}
+function renderResumeBox() {
+  const box = $('#resumeBox');
+  const list = savedAttempts();
+  if (!list.length) { box.hidden = true; return; }
+  const a = list[0];
+  box.innerHTML = `<div class="row" style="justify-content:space-between;gap:12px">
+    <div><strong>Unfinished test:</strong> ${esc(a.quiz.title)} · ${esc(a.quiz.subject)} (Roll ${esc(a.roll)})</div>
+    <button type="button" class="btn btn-sm btn-primary" id="resumeBtn">Resume test</button>
+  </div>`;
+  box.hidden = false;
+  $('#resumeBtn').addEventListener('click', () => resumeAttempt(a));
+}
+function resumeAttempt(a) {
+  Object.assign(state, {
+    quiz: a.quiz, roll: a.roll, name: a.name, questions: a.questions,
+    answers: a.answers || {}, current: Math.min(a.current || 0, a.questions.length - 1), startedAt: a.startedAt,
+    submitted: false, submitting: false, timeUp: false
+  });
+  enterTest();
+}
+
+/* Init */
+function init() {
+  if (!window.supabase) return;
+  sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
+  renderResumeBox();
+  goStep(1);
+}
+
+/* =====================================================================
+   3-STEP EASY NAVIGATION (Class -> Subject -> Test)
+   ===================================================================== */
+function goStep(step) {
+  $('#step1').hidden = step !== 1;
+  $('#step2').hidden = step !== 2;
+  $('#step3').hidden = step !== 3;
+  $('#topHomeBtn').hidden = step === 1;
+
+  $('#pill1').className = 'step-pill ' + (step === 1 ? 'active' : 'done');
+  $('#pill2').className = 'step-pill ' + (step === 2 ? 'active' : step > 2 ? 'done' : '');
+  $('#pill3').className = 'step-pill ' + (step === 3 ? 'active' : '');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+$('#topHomeBtn').addEventListener('click', () => {
+  state.stream = null;
+  state.subject = '';
+  goStep(1);
+});
+
+/* Step 1 -> Step 2 */
+$$('#step1 [data-stream]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    state.stream = btn.dataset.stream;
+    $('#step2Title').textContent = `Class 12 · ${state.stream}`;
+    $('#subjectCards').innerHTML = STREAMS[state.stream].map(sub => `
+      <button type="button" class="choice-card" data-subject="${esc(sub)}">
+        <div>
+          <strong>${esc(sub)}</strong>
+          <span>${esc(SUBJECT_DESC[sub])}</span>
+        </div>
+        <span class="choice-arrow">→</span>
+      </button>
+    `).join('');
+    goStep(2);
+  });
+});
+
+$('#backToStep1').addEventListener('click', () => goStep(1));
+
+/* Step 2 -> Step 3 */
+$('#subjectCards').addEventListener('click', e => {
+  const btn = e.target.closest('[data-subject]');
+  if (!btn) return;
+  state.subject = btn.dataset.subject;
+  $('#step3Title').textContent = `${state.subject} Tests`;
+  $('#step3Sub').textContent = `Class 12 · ${state.stream} · Select a test and enter your details.`;
+  goStep(3);
+  loadQuizzes();
+});
+
+$('#backToStep2').addEventListener('click', () => goStep(2));
+$('#refreshQuizzes').addEventListener('click', () => loadQuizzes());
+
+/* Load tests for chosen Subject */
+async function loadQuizzes() {
+  const list = $('#quizList');
+  const form = $('#startForm');
+  clearAlert($('#startAlert'));
+  $('#prevBox').hidden = true;
+  form.hidden = true;
+
+  list.innerHTML = '<div class="placeholder"><span class="spinner" style="vertical-align:-3px;margin-right:8px"></span>Loading tests…</div>';
+  try {
+    const { data, error } = await sb.rpc('get_live_quizzes', { p_stream: state.stream, p_subject: state.subject });
+    if (error) throw error;
+    state.quizzes = (data || []).filter(q => !q.expires_at || new Date(q.expires_at) > new Date());
+    renderQuizList();
+  } catch (err) {
+    list.innerHTML = `<div class="placeholder" style="color:var(--red)">${esc(friendlyError(err))}</div>`;
+  }
+}
+
+function renderQuizList() {
+  const list = $('#quizList');
+  const form = $('#startForm');
+  if (!state.quizzes.length) {
+    list.innerHTML = `<div class="placeholder">No tests are open for <strong>${esc(state.subject)}</strong> right now.<br><span style="font-size:12.5px">Please check back later or ask your teacher.</span></div>`;
+    form.hidden = true;
+    return;
+  }
+  list.innerHTML = state.quizzes.map((q, idx) => `
+    <label class="quiz-card">
+      <input type="radio" name="quizPick" value="${q.id}" ${idx === 0 ? 'checked' : ''}>
+      <div style="min-width:0;flex:1">
+        <strong>${esc(q.title)}</strong>
+        <div class="meta">${plural(Number(q.question_count), 'question')} · ${q.duration_minutes ? q.duration_minutes + ' minutes' : 'No time limit'} · ${q.expires_at ? esc(timeLeftText(q.expires_at)) : 'Always open'}</div>
+      </div>
+    </label>
+  `).join('');
+  form.hidden = false;
+  updateSelectedQuizInfo();
+}
+
+function updateSelectedQuizInfo() {
+  const picked = $('input[name="quizPick"]:checked');
+  const q = picked ? state.quizzes.find(x => x.id === picked.value) : null;
+  if (!q) return;
+  $('#quizQuickInfo').innerHTML = `<strong>${esc(q.title)}</strong>: ${plural(Number(q.question_count), 'MCQ')} · ${q.duration_minutes ? `Timer: ${q.duration_minutes} mins (auto-submits when time ends)` : 'No time limit'} · Only 1 attempt allowed.`;
+}
+
+$('#quizList').addEventListener('change', () => {
+  clearAlert($('#startAlert'));
+  $('#prevBox').hidden = true;
+  updateSelectedQuizInfo();
+});
+$('#rollInput').addEventListener('input', () => { $('#prevBox').hidden = true; });
+
+/* Start Test Directly */
+$('#startForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  if (!sb) return;
+  const alertEl = $('#startAlert'); clearAlert(alertEl);
+  $('#prevBox').hidden = true;
+
+  const picked = $('input[name="quizPick"]:checked');
+  const roll = normRoll($('#rollInput').value);
+  const name = $('#nameInput').value.trim().replace(/\s+/g, ' ');
+
+  if (!picked) return showAlert(alertEl, 'error', 'Please select a test.');
+  if (!roll) return showAlert(alertEl, 'error', 'Please enter your Roll Number.');
+  if (name.length < 2) return showAlert(alertEl, 'error', 'Please enter your Full Name.');
+
+  const quiz = state.quizzes.find(q => q.id === picked.value);
+  if (!quiz) return showAlert(alertEl, 'error', 'Please select a test.');
+
+  const saved = savedAttempts().find(a => a.quiz.id === quiz.id && a.roll === roll);
+  const btn = $('#startBtn');
+  setBusy(btn, true, 'Checking roll number…');
+
+  try {
+    const { data, error } = await sb.rpc('verify_student', { p_roll: roll, p_quiz_id: quiz.id });
+    if (error) throw error;
+    if (!data || !data.ok) {
+      if (data && data.code === 'ALREADY_SUBMITTED') {
+        if (saved) { try { localStorage.removeItem(attemptKey(quiz.id, roll)); } catch (_) {} renderResumeBox(); }
+        showPrevious(data.previous, quiz, roll);
+      } else {
+        showAlert(alertEl, 'error', esc((data && data.message) || 'Unable to start this test.'));
+        if (data && data.code === 'QUIZ_UNAVAILABLE') loadQuizzes();
+      }
+      return;
+    }
+    if (saved) { resumeAttempt(saved); return; }
+
+    setBusy(btn, true, 'Opening test…');
+    const res = await sb.rpc('get_quiz_questions', { p_quiz_id: quiz.id });
+    if (res.error) throw res.error;
+    const questions = res.data || [];
+    if (!questions.length) return showAlert(alertEl, 'error', 'This test has no questions yet.');
+
+    Object.assign(state, {
+      quiz: { id: quiz.id, title: quiz.title, stream: quiz.stream, subject: quiz.subject, duration_minutes: quiz.duration_minutes, expires_at: quiz.expires_at },
+      roll: data.roll_number || roll,
+      name,
+      questions,
+      answers: {},
+      current: 0,
+      startedAt: Date.now(),
+      submitted: false,
+      submitting: false,
+      timeUp: false
+    });
+    saveAttempt();
+    enterTest();
+  } catch (err) {
+    showAlert(alertEl, 'error', esc(friendlyError(err)));
+  } finally {
+    setBusy(btn, false);
+  }
+});
+
+function showPrevious(prev, quiz, roll) {
+  const box = $('#prevBox');
+  if (!prev) { showAlert($('#startAlert'), 'error', 'You have already attempted this test.'); return; }
+  const p = pct(prev.score, prev.total);
+  box.innerHTML = `
+    <div class="row" style="justify-content:space-between;margin-bottom:10px">
+      <strong style="font-size:14.5px">Already attempted</strong>
+      <span class="badge badge-gray">1 attempt limit</span>
+    </div>
+    <p class="muted" style="font-size:13.5px;margin-bottom:12px">Roll number <strong class="mono" style="color:var(--text)">${esc(roll)}</strong> has already submitted this test.</p>
+    <div class="kv">
+      <div><span>Name</span><strong>${esc(prev.student_name)}</strong></div>
+      <div><span>Score</span><strong>${prev.score} / ${prev.total} (${p}%)</strong></div>
+      <div><span>Submitted</span><strong>${fmtDateTime(prev.submitted_at)}</strong></div>
+      <div><span>Status</span><strong style="color:var(--green)">Submitted ✓</strong></div>
+    </div>`;
+  box.hidden = false;
+}
+
+/* =====================================================================
+   TEST RUNNER
+   ===================================================================== */
+function enterTest() {
+  state.inTest = true;
+  $('#tbTitle').textContent = `${state.quiz.subject} · ${state.quiz.title}`;
+  document.title = `${state.quiz.title} — VPS Test`;
+  showMainView('testView');
+  state.questions.forEach(q => { if (q.image_url) { const im = new Image(); im.src = q.image_url; } });
+  renderQuestion();
+  startTimer();
+}
+function endsAt() { return state.quiz.duration_minutes ? state.startedAt + state.quiz.duration_minutes * 60000 : null; }
+function stopTimer() { if (state.timerId) { clearInterval(state.timerId); state.timerId = null; } }
+function startTimer() {
+  stopTimer();
+  const el = $('#timer');
+  const end = endsAt();
+  if (!end) { el.className = 'timer untimed'; el.textContent = 'No time limit'; return; }
+  const tick = () => {
+    const rem = end - Date.now();
+    el.className = 'timer' + (rem <= 60000 ? ' danger' : rem <= 300000 ? ' warn' : '');
+    el.textContent = fmtClock(rem);
+    if (rem <= 0) { stopTimer(); timeUp(); }
+  };
+  tick();
+  if (!state.timeUp) state.timerId = setInterval(tick, 500);
+}
+function timeUp() {
+  if (state.submitted) return;
+  state.timeUp = true;
+  closeModal('submitModal');
+  renderQuestion();
+  doSubmit(true);
+}
+
+function answeredCount() { return state.questions.filter(q => state.answers[q.id]).length; }
+function renderQuestion() {
+  const n = state.questions.length;
+  const i = state.current;
+  const q = state.questions[i];
+  const sel = state.answers[q.id];
+  $('#qCounter').textContent = `Question ${i + 1} of ${n}`;
+  const badge = $('#qAnsweredBadge');
+  badge.textContent = sel ? 'Answered' : 'Not answered';
+  badge.className = 'badge ' + (sel ? 'badge-green' : 'badge-gray');
+
+  let body = '';
+  if (q.image_url) {
+    body += `<button type="button" class="q-image" data-zoom="${esc(q.image_url)}" aria-label="Zoom image">
+      <img src="${esc(q.image_url)}" alt="Question ${i + 1}"><span class="zoom-hint">Tap to zoom</span></button>`;
+  }
+  if (q.question_text && q.question_text.trim()) body += `<div class="q-text">${esc(q.question_text.trim())}</div>`;
+  $('#qBody').innerHTML = body;
+
+  $('#qOptions').innerHTML = LETTERS.map(L => {
+    const t = (q['option_' + L.toLowerCase()] || '').trim();
+    return `<button type="button" class="option ${sel === L ? 'selected' : ''}" data-opt="${L}" role="radio" aria-checked="${sel === L}" ${state.timeUp ? 'disabled' : ''}>
+      <span class="letter">${L}</span><span class="otext">${t ? esc(t) : 'Option ' + L}</span></button>`;
+  }).join('');
+
+  $('#clearBtn').hidden = !sel || state.timeUp;
+  $('#prevBtn').disabled = i === 0;
+  $('#nextBtn').innerHTML = i === n - 1 ? 'Review &amp; Submit' : 'Next →';
+  renderPalette();
+}
+function renderPalette() {
+  const n = state.questions.length;
+  const done = answeredCount();
+  $('#palette').innerHTML = state.questions.map((q, i) =>
+    `<button type="button" class="pal ${state.answers[q.id] ? 'answered' : ''} ${i === state.current ? 'current' : ''}" data-go="${i}">${i + 1}</button>`).join('');
+  $('#progressBar').style.width = (n ? (done / n) * 100 : 0) + '%';
+}
+function goTo(i) {
+  if (i < 0 || i >= state.questions.length) return;
+  state.current = i;
+  saveAttempt();
+  renderQuestion();
+  $('#qCard').scrollIntoView({ block: 'start', behavior: 'smooth' });
+}
+function choose(letter) {
+  if (state.timeUp || state.submitted) return;
+  const q = state.questions[state.current];
+  state.answers[q.id] = letter;
+  saveAttempt();
+  renderQuestion();
+}
+$('#qOptions').addEventListener('click', e => { const b = e.target.closest('[data-opt]'); if (b) choose(b.dataset.opt); });
+$('#clearBtn').addEventListener('click', () => {
+  if (state.timeUp) return;
+  delete state.answers[state.questions[state.current].id];
+  saveAttempt();
+  renderQuestion();
+});
+$('#palette').addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) goTo(Number(b.dataset.go)); });
+$('#prevBtn').addEventListener('click', () => goTo(state.current - 1));
+$('#nextBtn').addEventListener('click', () => {
+  if (state.current === state.questions.length - 1) openSubmitModal();
+  else goTo(state.current + 1);
+});
+$('#tbSubmit').addEventListener('click', openSubmitModal);
+
+function openSubmitModal() {
+  if (state.submitting || state.submitted) return;
+  const n = state.questions.length;
+  const done = answeredCount();
+  const missing = state.questions.map((q, i) => state.answers[q.id] ? null : i + 1).filter(Boolean);
+  $('#smText').innerHTML = `You have answered <strong style="color:var(--text)">${done} of ${n}</strong> questions.` +
+    (missing.length ? `<br><span style="color:var(--amber)">Unanswered: ${missing.slice(0, 15).join(', ')}${missing.length > 15 ? '…' : ''}</span>` : '') +
+    '<br><br>You cannot change your answers after submitting.';
+  openModal('submitModal');
+}
+$('#smCancel').addEventListener('click', () => closeModal('submitModal'));
+$('#smConfirm').addEventListener('click', () => { closeModal('submitModal'); doSubmit(false); });
+$('#submitModal').addEventListener('click', e => { if (e.target.id === 'submitModal') closeModal('submitModal'); });
+
+/* Overlay & Submit */
+function overlayBusy(title, text) {
+  $('#ovIcon').innerHTML = '<span class="spinner spinner-lg"></span>';
+  $('#ovTitle').textContent = title;
+  $('#ovText').textContent = text || '';
+  $('#ovActions').innerHTML = '';
+  $('#overlay').hidden = false;
+}
+function overlayMessage(title, html, actions) {
+  $('#ovIcon').innerHTML = '<div style="width:44px;height:44px;margin:0 auto;border-radius:50%;background:var(--amber-bg);border:1px solid var(--amber-border);color:var(--amber);display:grid;place-items:center;font-weight:700;font-size:20px">!</div>';
+  $('#ovTitle').textContent = title;
+  $('#ovText').innerHTML = html;
+  const box = $('#ovActions');
+  box.innerHTML = '';
+  actions.forEach(a => {
+    const b = document.createElement('button');
+    b.className = 'btn btn-lg ' + (a.primary ? 'btn-primary' : '');
+    b.textContent = a.label;
+    b.addEventListener('click', a.onClick);
+    box.appendChild(b);
+  });
+  $('#overlay').hidden = false;
+}
+function hideOverlay() { $('#overlay').hidden = true; }
+
+async function doSubmit(auto) {
+  if (state.submitting || state.submitted) return;
+  if (state.retryId) { clearTimeout(state.retryId); state.retryId = null; }
+  state.submitting = true;
+  overlayBusy(state.timeUp ? 'Time’s up!' : 'Submitting your answers…', 'Please don’t close this page.');
+  try {
+    const { data, error } = await sb.rpc('submit_quiz', {
+      p_quiz_id: state.quiz.id, p_roll: state.roll, p_name: state.name, p_answers: state.answers
+    });
+    if (error) throw error;
+    if (!data || !data.ok) {
+      finishAttempt();
+      overlayMessage(data && data.code === 'ALREADY_SUBMITTED' ? 'Already submitted' : 'Could not submit',
+        esc((data && data.message) || 'Your submission was not accepted.'),
+        [{ label: 'Back to Home', primary: true, onClick: goHome }]);
+      return;
+    }
+    finishAttempt();
+    hideOverlay();
+    renderResult(data);
+  } catch (err) {
+    const net = isNetworkError(err);
+    const actions = [{ label: 'Try again', primary: true, onClick: () => doSubmit(auto) }];
+    if (!state.timeUp) actions.push({ label: 'Back to test', onClick: () => hideOverlay() });
+    overlayMessage(net ? 'You seem to be offline' : 'Submission failed',
+      esc(friendlyError(err)) + '<br><br><strong>Your answers are saved on this device.</strong>',
+      actions);
+    if (state.timeUp && net) state.retryId = setTimeout(() => doSubmit(true), 8000);
+  } finally {
+    state.submitting = false;
+  }
+}
+function finishAttempt() {
+  state.submitted = true;
+  state.inTest = false;
+  stopTimer();
+  if (state.retryId) { clearTimeout(state.retryId); state.retryId = null; }
+  clearAttempt();
+}
+window.addEventListener('beforeunload', e => {
+  if (state.inTest && !state.submitted) { e.preventDefault(); e.returnValue = ''; }
+});
+
+function goHome() {
+  hideOverlay();
+  stopTimer();
+  Object.assign(state, { stream: null, subject: '', quiz: null, questions: [], answers: {}, current: 0, startedAt: null, submitted: false, submitting: false, timeUp: false, inTest: false });
+  document.title = 'VPS Test — Vatsalya Public School';
+  clearAlert($('#startAlert'));
+  $('#prevBox').hidden = true;
+  $('#rollInput').value = '';
+  $('#nameInput').value = '';
+  renderResumeBox();
+  showMainView('portalView');
+  goStep(1);
+}
+
+/* Result + Review */
+function renderResult(res) {
+  const key = res.answer_key || {};
+  const total = Number(res.total) || 0;
+  const score = Number(res.score) || 0;
+  const p = pct(score, total);
+  let correct = 0, wrong = 0, skipped = 0;
+  state.questions.forEach(q => {
+    const k = key[q.id], a = state.answers[q.id];
+    if (!k) return;
+    if (!a) skipped++; else if (a === k) correct++; else wrong++;
+  });
+  const fb = p >= 80 ? ['Excellent work', 'fb-good'] : p >= 60 ? ['Good job', 'fb-good'] : p >= 40 ? ['Fair — keep practising', 'fb-mid'] : ['Needs more practice', 'fb-low'];
+  const R = 64, C = 2 * Math.PI * R;
+  const ringColor = p >= 60 ? '#15803D' : p >= 40 ? '#B45309' : '#B91C1C';
+  const q = state.quiz;
+  $('#scoreCard').innerHTML = `
+    <div class="sc-school">${esc(SCHOOL_NAME)} · VPS TEST</div>
+    <h2 class="sc-title">Class 12 · Assessment Result</h2>
+    <p class="sc-sub">${esc(q.title)} · ${esc(q.stream)} · ${esc(q.subject)}</p>
+    <div class="ring">
+      <svg width="148" height="148" viewBox="0 0 148 148" aria-hidden="true">
+        <circle cx="74" cy="74" r="${R}" fill="none" stroke="#F1F5F9" stroke-width="10"/>
+        <circle cx="74" cy="74" r="${R}" fill="none" stroke="${ringColor}" stroke-width="10" stroke-linecap="round"
+          stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - Math.min(p, 100) / 100)}"/>
+      </svg>
+      <div class="ring-center">
+        <div class="ring-score">${score}<span> / ${total}</span></div>
+        <div class="ring-pct">${p}%</div>
+      </div>
+    </div>
+    <span class="feedback ${fb[1]}">${fb[0]}</span>
+    <div class="sc-counts">
+      <div><strong style="color:var(--green)">${correct}</strong><span>Correct</span></div>
+      <div><strong style="color:var(--red)">${wrong}</strong><span>Wrong</span></div>
+      <div><strong>${skipped}</strong><span>Unanswered</span></div>
+    </div>
+    <div class="sc-details">
+      <div><span>Student name</span><strong>${esc(res.student_name || state.name)}</strong></div>
+      <div><span>Roll number</span><strong class="mono">${esc(res.roll_number || state.roll)}</strong></div>
+      <div><span>Submitted</span><strong>${fmtDateTime(res.submitted_at)}</strong></div>
+      <div><span>Status</span><strong style="color:var(--green)">Recorded ✓</strong></div>
+    </div>`;
+
+  $('#reviewSummary').textContent = `${correct} correct · ${wrong} wrong · ${skipped} unanswered`;
+  $('#reviewList').innerHTML = state.questions.map((qq, i) => {
+    const k = key[qq.id], a = state.answers[qq.id];
+    let status;
+    if (!k) status = '<span class="badge badge-gray">Not scored</span>';
+    else if (!a) status = '<span class="badge badge-gray">Not answered</span>';
+    else if (a === k) status = '<span class="badge badge-green">Correct</span>';
+    else status = '<span class="badge badge-red">Incorrect</span>';
+    const opts = LETTERS.map(L => {
+      const t = (qq['option_' + L.toLowerCase()] || '').trim();
+      const isKey = k === L, isMine = a === L;
+      const cls = isKey ? 'correct' : (isMine ? 'wrong' : '');
+      const tag = isKey && isMine ? 'Your answer ✓' : isKey ? 'Correct answer' : isMine ? 'Your answer ✗' : '';
+      return `<div class="r-opt ${cls}"><span class="letter">${L}</span><span class="otext">${t ? esc(t) : 'Option ' + L}</span>${tag ? `<span class="tag">${tag}</span>` : ''}</div>`;
+    }).join('');
+    return `<article class="card review-card">
+      <div class="q-meta" style="margin-bottom:12px"><span>Question ${i + 1}</span><span class="spacer"></span>${status}</div>
+      ${qq.image_url ? `<button type="button" class="q-image" data-zoom="${esc(qq.image_url)}"><img src="${esc(qq.image_url)}" alt="Question ${i + 1}" loading="lazy"><span class="zoom-hint no-print">Tap to zoom</span></button>` : ''}
+      ${qq.question_text && qq.question_text.trim() ? `<div class="q-text">${esc(qq.question_text.trim())}</div>` : ''}
+      ${opts}
+    </article>`;
+  }).join('');
+  document.title = `Result — ${q.title} — VPS Test`;
+  showMainView('resultView');
+}
+$('#printBtn').addEventListener('click', () => window.print());
+$('#homeBtn').addEventListener('click', goHome);
+
+/* Zoom */
+let zoomLevel = 1;
+function applyZoom() {
+  const img = $('#zoomImg');
+  img.classList.toggle('zoomed', zoomLevel > 1);
+  img.style.width = zoomLevel > 1 ? (zoomLevel * 100) + '%' : '';
+}
+function openZoom(url) { zoomLevel = 1; $('#zoomImg').src = url; applyZoom(); openModal('zoomModal'); }
+document.addEventListener('click', e => { const z = e.target.closest('[data-zoom]'); if (z) openZoom(z.dataset.zoom); });
+$('#zoomImg').addEventListener('click', e => { e.stopPropagation(); zoomLevel = zoomLevel > 1 ? 1 : 2; applyZoom(); });
+$('#zoomIn').addEventListener('click', () => { zoomLevel = Math.min(4, zoomLevel + 0.5); applyZoom(); });
+$('#zoomOut').addEventListener('click', () => { zoomLevel = Math.max(1, zoomLevel - 0.5); applyZoom(); });
+$('#zoomClose').addEventListener('click', () => closeModal('zoomModal'));
+$('#zoomStage').addEventListener('click', e => { if (e.target.id === 'zoomStage') closeModal('zoomModal'); });
+
+init();
+</script>
+</body>
+</html>
