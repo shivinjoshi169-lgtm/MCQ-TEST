@@ -59,6 +59,7 @@
   .field > label{font-size:12.5px;font-weight:500;color:var(--text)}
   .input{width:100%;height:38px;padding:0 12px;border:1px solid var(--border);border-radius:var(--radius-sm);background:#fff;color:var(--text);font:400 14px var(--font);transition:border-color .15s,box-shadow .15s}
   .input::placeholder{color:var(--subtle)}
+  select.input{cursor:pointer}
   .hint{font-size:12px;color:var(--muted)}
 
   .seg{display:flex;padding:3px;background:var(--hover);border:1px solid var(--border);border-radius:9px;gap:2px}
@@ -99,6 +100,11 @@
   .page-desc{color:var(--muted);margin-top:3px;font-size:13.5px}
   .card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow)}
   .card-pad{padding:18px}
+
+  /* Optional subject inline bar */
+  .opt-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .opt-bar label{font-size:12.5px;color:var(--muted);font-weight:500}
+  .opt-select{height:32px;padding:0 10px;font-size:12.5px;border:1px solid var(--border);border-radius:var(--radius-sm);background:#fff;color:var(--text);font-family:var(--font);cursor:pointer}
 
   /* Auth */
   .auth-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px 16px}
@@ -242,6 +248,16 @@
           <span class="hint">Used once to verify your identity and set your password.</span>
         </div>
         <div class="field">
+          <label for="regOptional">Optional Subject <span class="muted" style="font-weight:400">(optional)</span></label>
+          <select id="regOptional" class="input">
+            <option value="">None / Not applicable</option>
+            <option value="Computer Science">Computer Science</option>
+            <option value="Physical Education">Physical Education</option>
+            <option value="Legal Studies">Legal Studies</option>
+            <option value="Economics">Economics</option>
+          </select>
+        </div>
+        <div class="field">
           <label for="regPwd">Create Password</label>
           <input id="regPwd" class="input" type="password" placeholder="Minimum 4 characters" required>
         </div>
@@ -285,9 +301,19 @@
       <div class="page-head">
         <div>
           <h2 class="page-title">Available Tests</h2>
-          <p id="dashSubtitle" class="page-desc">Active tests assigned to your class and stream.</p>
+          <p id="dashSubtitle" class="page-desc">Active tests assigned to your class.</p>
         </div>
-        <button id="refreshTestsBtn" class="btn btn-sm">Refresh</button>
+        <div class="opt-bar">
+          <label for="dashOptionalSelect">Optional Subject:</label>
+          <select id="dashOptionalSelect" class="opt-select">
+            <option value="">None</option>
+            <option value="Computer Science">Computer Science</option>
+            <option value="Physical Education">Physical Education</option>
+            <option value="Legal Studies">Legal Studies</option>
+            <option value="Economics">Economics</option>
+          </select>
+          <button id="refreshTestsBtn" class="btn btn-sm">Refresh</button>
+        </div>
       </div>
       <div id="testsAlert" class="alert" hidden style="margin-bottom:14px"></div>
       <div id="testsGrid" class="test-grid"></div>
@@ -421,6 +447,7 @@ const SUPABASE_URL = 'https://kqrsffzbtxehewqzaaoe.supabase.co';
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtxcnNmZnpidHhlaGV3cXphYW9lIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5ODUyNTIsImV4cCI6MjExMjU2MTI1Mn0.2p1uQ6As_SHYPENxQ81GHtJ0pSGINmY_KLHjc5GsNMY';
 
 const STORAGE_KEY = 'vps-student-session';
+const DEFAULT_OPTIONALS = ['Computer Science', 'Physical Education', 'Legal Studies', 'Economics'];
 const LETTERS = ['A', 'B', 'C', 'D'];
 const $  = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -428,6 +455,7 @@ const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 let sb = null;
 const state = {
   student: null,
+  optionalOptions: [...DEFAULT_OPTIONALS],
   quizzes: [],
   submissions: [],
   activeQuiz: null,
@@ -448,6 +476,13 @@ function fmtTimer(sec) {
   const m = Math.floor(sec / 60), s = sec % 60;
   return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
 }
+function isBelow11th(className) {
+  const str = String(className || '').trim().toLowerCase();
+  if (!str) return false;
+  const numMatch = str.match(/\d+/);
+  if (numMatch) return parseInt(numMatch[0], 10) < 11;
+  return ['nursery', 'lkg', 'ukg', 'kg', 'prep', 'playgroup'].some(k => str.includes(k));
+}
 function showAlert(el, type, html) { el.className = 'alert alert-' + type; el.innerHTML = html; el.hidden = false; }
 function clearAlert(el) { el.hidden = true; el.innerHTML = ''; }
 function toast(msg, type = 'info') {
@@ -467,6 +502,44 @@ function setBusy(btn, busy, text) {
 }
 function showScreen(id) {
   ['authView', 'dashView', 'quizView', 'summaryView'].forEach(v => { $('#' + v).hidden = v !== id; });
+}
+
+/* ---------- Load Optional Subjects Dynamically ---------- */
+function populateOptionalSelects() {
+  const opts = state.optionalOptions;
+  const regSel = $('#regOptional');
+  const dashSel = $('#dashOptionalSelect');
+  const regVal = regSel.value;
+  const dashVal = (state.student && state.student.optional_subject) || '';
+
+  regSel.innerHTML = `<option value="">None / Not applicable</option>` +
+    opts.map(o => `<option value="${esc(o)}">${esc(o)}</option>`).join('');
+  if (opts.includes(regVal)) regSel.value = regVal;
+
+  dashSel.innerHTML = `<option value="">None</option>` +
+    opts.map(o => `<option value="${esc(o)}">${esc(o)}</option>`).join('');
+  if (dashVal && !opts.includes(dashVal)) {
+    const extra = document.createElement('option');
+    extra.value = dashVal; extra.textContent = dashVal;
+    dashSel.appendChild(extra);
+  }
+  dashSel.value = dashVal;
+}
+
+async function loadOptionalSubjects() {
+  try {
+    const { data, error } = await sb.from('subjects').select('name, stream');
+    if (error || !data) return;
+    const found = data
+      .filter(row => String(row.stream || '').trim().toLowerCase() === 'optional')
+      .map(row => String(row.name || '').trim())
+      .filter(Boolean);
+    if (found.length) {
+      const merged = Array.from(new Set([...found, ...DEFAULT_OPTIONALS])).sort();
+      state.optionalOptions = merged;
+      populateOptionalSelects();
+    }
+  } catch (_) {}
 }
 
 /* ---------- Auth Tabs ---------- */
@@ -508,9 +581,10 @@ $('#loginForm').addEventListener('submit', async e => {
       id: stu.id,
       roll_number: stu.roll_number || roll,
       student_name: stu.student_name || roll,
-      class_name: stu.class_name || '12th',
+      class_name: stu.class_name || '',
       section: stu.section || '',
-      stream: stu.stream || ''
+      stream: stu.stream || '',
+      optional_subject: stu.optional_subject || ''
     });
     enterDashboard();
   } catch (err) {
@@ -524,6 +598,7 @@ $('#regForm').addEventListener('submit', async e => {
   clearAlert($('#regAlert'));
   const roll = normRoll($('#regRoll').value);
   const scholar = $('#regScholar').value.trim().toUpperCase();
+  const optional_subject = $('#regOptional').value.trim() || null;
   const pwd = $('#regPwd').value;
   const pwd2 = $('#regPwd2').value;
   if (!roll || !scholar) return showAlert($('#regAlert'), 'error', 'Roll Number and Scholar Number are required.');
@@ -531,7 +606,12 @@ $('#regForm').addEventListener('submit', async e => {
   if (pwd !== pwd2) return showAlert($('#regAlert'), 'error', 'Passwords do not match.');
   const btn = $('#regBtn'); setBusy(btn, true, 'Registering…');
   try {
-    const { data, error } = await sb.rpc('student_register', { p_roll_number: roll, p_scholar_no: scholar, p_password: pwd });
+    const { data, error } = await sb.rpc('student_register', {
+      p_roll_number: roll,
+      p_scholar_no: scholar,
+      p_password: pwd,
+      p_optional_subject: optional_subject
+    });
     setBusy(btn, false);
     if (error) return showAlert($('#regAlert'), 'error', esc(error.message));
     if (!data || !data.ok) return showAlert($('#regAlert'), 'error', esc((data && data.message) || 'Registration failed. Check your Roll & Scholar Number.'));
@@ -540,9 +620,10 @@ $('#regForm').addEventListener('submit', async e => {
       id: stu.id,
       roll_number: stu.roll_number || roll,
       student_name: stu.student_name || roll,
-      class_name: stu.class_name || '12th',
+      class_name: stu.class_name || '',
       section: stu.section || '',
-      stream: stu.stream || ''
+      stream: stu.stream || '',
+      optional_subject: stu.optional_subject || optional_subject || ''
     });
     toast('Registration successful!', 'success');
     enterDashboard();
@@ -566,10 +647,38 @@ $$('.tab').forEach(t => t.addEventListener('click', () => {
   $('#panel-results').hidden = t.dataset.tab !== 'results';
 }));
 
+$('#dashOptionalSelect').addEventListener('change', async e => {
+  if (!state.student) return;
+  const val = e.target.value.trim();
+  const prev = state.student.optional_subject || '';
+  try {
+    const { data, error } = await sb.rpc('student_set_optional_subject', {
+      p_roll_number: state.student.roll_number,
+      p_optional_subject: val || null
+    });
+    if (error || (data && !data.ok)) {
+      e.target.value = prev;
+      return toast((error && error.message) || (data && data.message) || 'Could not update optional subject.', 'error');
+    }
+    state.student.optional_subject = val;
+    saveSession(state.student);
+    toast(val ? `Optional subject set to ${val}` : 'Optional subject cleared', 'success');
+    loadDashboardData();
+  } catch (_) {
+    e.target.value = prev;
+    toast('Could not update optional subject.', 'error');
+  }
+});
+
 async function enterDashboard() {
   const s = state.student;
+  const junior = isBelow11th(s.class_name);
   $('#stuPill').textContent = `${s.student_name} (${s.roll_number})`;
-  $('#dashSubtitle').textContent = `Class ${s.class_name}${s.section ? '-' + s.section : ''} · ${s.stream}`;
+  // Class 11th se niche wali classes ke liye stream/label dikhane ki zaroorat nahi
+  const parts = [`Class ${s.class_name || '—'}${s.section ? '-' + s.section : ''}`];
+  if (!junior && s.stream) parts.push(s.stream);
+  $('#dashSubtitle').textContent = parts.join(' · ');
+  populateOptionalSelects();
   showScreen('dashView');
   await loadDashboardData();
 }
@@ -577,6 +686,10 @@ async function enterDashboard() {
 async function loadDashboardData() {
   clearAlert($('#testsAlert'));
   const s = state.student;
+  const junior = isBelow11th(s.class_name);
+  const sStream = (s.stream || '').trim().toLowerCase();
+  const sOpt = (s.optional_subject || '').trim().toLowerCase();
+
   const [qRes, subRes] = await Promise.all([
     sb.from('quizzes')
       .select('*, questions(count)')
@@ -596,14 +709,26 @@ async function loadDashboardData() {
   state.quizzes = (qRes.data || [])
     .filter(q => {
       const matchClass = !q.class_name || q.class_name === s.class_name;
-      const qStream = (q.stream || '').toLowerCase();
-      const sStream = (s.stream || '').toLowerCase();
-      const matchStream =
+      if (!matchClass) return false;
+
+      const qStream = (q.stream || '').trim().toLowerCase();
+      const qSubj = (q.subject || '').trim().toLowerCase();
+
+      // Optional stream tests match student's chosen optional subject
+      if (qStream === 'optional') {
+        return !!sOpt && qSubj === sOpt;
+      }
+
+      // Classes below 11th do not require a stream/class label
+      if (junior) return true;
+
+      // For 11th & 12th: match core stream or common/general/all
+      return (
         !qStream ||
         !sStream ||
         qStream === sStream ||
-        ['common', 'optional', 'all', 'general'].includes(qStream);
-      return matchClass && matchStream;
+        ['common', 'all', 'general'].includes(qStream)
+      );
     })
     .map(q => ({
       ...q,
@@ -880,6 +1005,7 @@ $('#sumBackBtn').addEventListener('click', () => enterDashboard());
 /* ---------- Init ---------- */
 function init() {
   sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  loadOptionalSubjects();
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
     if (saved) {
