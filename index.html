@@ -596,7 +596,13 @@ async function loadDashboardData() {
   state.quizzes = (qRes.data || [])
     .filter(q => {
       const matchClass = !q.class_name || q.class_name === s.class_name;
-      const matchStream = !q.stream || !s.stream || q.stream.toLowerCase() === s.stream.toLowerCase();
+      const qStream = (q.stream || '').toLowerCase();
+      const sStream = (s.stream || '').toLowerCase();
+      const matchStream =
+        !qStream ||
+        !sStream ||
+        qStream === sStream ||
+        ['common', 'optional', 'all', 'general'].includes(qStream);
       return matchClass && matchStream;
     })
     .map(q => ({
